@@ -16,7 +16,7 @@ def name(i):
     mud = "มัดหมี่" in (i.get("tech") or "")
     n = ("ผ้าไหมลาย" + i["pattern"]) if i.get("pattern") else ("ผ้าไหมมัดหมี่" if mud else "ผ้าไหมทอมือ")
     if i.get("color_main"): n += " สี" + i["color_main"]
-    if (i.get("qty") or 1) > 1: n += f" (ชุด {i['qty']} ผืน)"
+    if (i.get("qty") or 1) > 1: n += f" (มี {i['qty']} ผืน)"
     return n
 
 out = "p"
@@ -25,7 +25,7 @@ os.makedirs(out)
 for i in items:
     code = i["code"]
     if not code or not i.get("img_path"): continue
-    title = f"{code} {name(i)} ฿{int(i.get('price') or 0):,}"
+    title = f"{code} {name(i)} ฿{int(i.get('price') or 0):,}" + (" / ผืน" if (i.get("qty") or 1) > 1 else "")
     desc = " ".join(x for x in [i.get("silk"), i.get("tech"), i.get("size")] if x) or "ผ้าไหมทอมือ บ้านผ้าไหมชนบท"
     img = IMG + "/".join(urllib.request.quote(s) for s in i["img_path"].split("/"))
     url = f"{SITE}p/{code}/"
