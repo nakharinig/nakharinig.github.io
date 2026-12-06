@@ -39,7 +39,8 @@ for i in items:
 <meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(img)}">
 <meta property="og:image:width" content="1050"><meta property="og:image:height" content="1400">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{e(url)}"><meta http-equiv="refresh" content="0;url={e(to)}">
+<link rel="canonical" href="{e(url)}">
+<!-- ไม่ใช้ meta refresh เพราะ Facebook จะตามไปหน้าแรกแล้วเอารูปโลโก้แทนรูปผ้า -->
 </head><body style="font-family:sans-serif;text-align:center;padding:40px">
 <img src="{e(img)}" alt="" style="max-width:320px;width:100%;border-radius:12px"><p>{e(title)}</p>
 <p><a href="{e(to)}">ดูผ้าผืนนี้ที่เว็บบ้านผ้าไหมชนบท</a></p>
