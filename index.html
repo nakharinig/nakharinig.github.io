@@ -687,8 +687,8 @@
     setMain(0);
 
     const sold = p.status === 'sold';
-    $('#dBuy').href = chat;
-    $('#dBuyText').textContent = sold ? 'ผืนนี้ขายแล้ว — ทักถามผ้าคล้ายกัน' : p.status === 'reserve' ? 'จองผ่านแชท Facebook' : 'ซื้อผ่านแชท Facebook';
+    $('#dBuy').href = buyUrl(p);
+    $('#dBuyText').textContent = sold ? 'ผืนนี้ขายแล้ว — ทักถามผ้าคล้ายกัน' : p.status === 'reserve' ? 'จองผ่านแชท Facebook' : 'ทักถามผืนนี้ใน Messenger';
     $('#dClip').style.display = p.tiktok ? '' : 'none';
     $('#dClip').href = p.tiktok || '#';
 
@@ -744,11 +744,20 @@
     try { await navigator.clipboard.writeText(text); return true; }
     catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand('copy')}catch{} ta.remove(); return ok; }
   }
-  const pageUrl = p => location.href.split('#')[0] + '#p/' + encodeURIComponent(p.id);
-  $('#dBuy').addEventListener('click', () => {
+  // ลิงก์รายผืน /p/รหัส/ มีรูปผ้าผืนนั้นฝังไว้ ส่งในแชทแล้ว Messenger จะโชว์รูปผ้าให้ร้านเห็นทันที
+  const pageUrl = p => location.origin + location.pathname.replace(/[^/]*$/, '') + (p._stock ? 'p/' + encodeURIComponent(p.id) + '/' : '#p/' + encodeURIComponent(p.id));
+  const buyMsg = p => `สวัสดีค่ะ สนใจผืนนี้ ยังมีของไหมคะ\nรหัส ${p.id} ${p.name} ราคา ${S.price(p.price)}\n${pageUrl(p)}`;
+  function buyUrl(p){
+    const m = String(SHOP.messengerUrl || '').match(/m\.me\/([^/?#]+)/) || String(SHOP.facebookUrl || '').match(/facebook\.com\/([^/?#]+)/);
+    if (!m) return chat;
+    return `https://m.me/${m[1]}?ref=${encodeURIComponent('web_' + p.id)}&text=${encodeURIComponent(buyMsg(p))}`;
+  }
+  $('#dBuy').addEventListener('click', e => {
     const p = current; if (!p) return;
-    const msg = `สวัสดีค่ะ สนใจผ้า ${p.id} ${p.name} (${S.price(p.price)}) ยังมีอยู่ไหมคะ\n${pageUrl(p)}`;
-    copy(msg).then(ok => toast(ok ? 'คัดลอกข้อความแล้ว วางในแชท Facebook ได้เลย' : 'เปิดแชทแล้ว แจ้งรหัส ' + p.id + ' กับร้านได้เลย'));
+    copy(buyMsg(p));   // สำรองไว้ ถ้าแอปไม่เติมข้อความให้ ลูกค้ากดวางได้เลย
+    // มือถือ: เปิดในแท็บเดิม ให้ระบบเด้งเข้าแอป Messenger ตรงๆ
+    if (matchMedia('(pointer:coarse)').matches){ e.preventDefault(); location.href = buyUrl(p); }
+    toast('กำลังเปิด Messenger พร้อมข้อความและลิงก์รูปผ้า ถ้าข้อความไม่ขึ้น กดวางได้เลย');
   });
   $('#dShare').onclick = () => current && copy(pageUrl(current)).then(ok => toast(ok ? 'คัดลอกลิงก์สินค้าแล้ว' : 'คัดลอกไม่สำเร็จ'));
 
