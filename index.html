@@ -483,12 +483,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data/products.js"></script>
-<script src="assets/shared.js"></script>
+<script src="data/products.js?v=20261206b"></script>
+<script src="assets/shared.js?v=20261206b"></script>
 <script>
 (function(){
   const S = window.Silk, esc = S.esc;
   const SHOP = window.SHOP || {};
+  SHOP.pageId = SHOP.pageId || '105918017571930';   // รหัสเพจ บ้านผ้าไหมชนบท (ใช้เปิดแชทบนคอม)
   const STATIC = (window.PRODUCTS || []).filter(p => p && p.id && !p.hidden);
   let ALL = STATIC.slice();
   const $ = s => document.querySelector(s);
