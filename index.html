@@ -471,7 +471,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7z"/></svg>
           <span id="dBuyText">ทักถามผืนนี้ใน Messenger</span>
         </a>
-        <p class="hint">กดแล้วเปิด Messenger พร้อมข้อความและรูปผ้าผืนนี้ กดส่งได้เลย<span id="dAlt"><br>Messenger ให้ล็อกอิน? <a id="dFb" href="#" target="_blank" rel="noopener" style="text-decoration:underline">เปิดแชทใน Facebook แทน</a> แล้วกด Ctrl+V วางข้อความ</span></p>
+        <p class="hint">กดแล้วเปิดแชทกับร้าน มีข้อความพิมพ์รอไว้ กดส่งได้เลย รูปผ้าจะขึ้นในแชทเอง</p>
         <div class="row">
           <a class="pill ghost" id="dClip" href="#" target="_blank" rel="noopener">ดูคลิปผ้าผืนนี้</a>
           <button class="pill ghost" id="dShare" type="button">คัดลอกลิงก์</button>
@@ -700,9 +700,6 @@
 
     const sold = p.status === 'sold';
     $('#dBuy').href = buyUrl(p);
-    $('#dAlt').hidden = isPhone();
-    $('#dFb').href = 'https://www.facebook.com/messages/t/' + SHOP.pageId;
-    $('#dFb').onclick = () => { copy(buyMsg(p)); toast('คัดลอกข้อความแล้ว กด Ctrl+V ในช่องแชท แล้วกดส่ง'); };
     $('#dBuyText').textContent = sold ? 'ผืนนี้ขายแล้ว — ทักถามผ้าคล้ายกัน' : p.status === 'reserve' ? 'จองผ่านแชท Facebook' : 'ทักถามผืนนี้ใน Messenger';
     $('#dClip').style.display = p.tiktok ? '' : 'none';
     $('#dClip').href = p.tiktok || '#';
@@ -762,10 +759,11 @@
   // ลิงก์รายผืน /p/รหัส/ มีรูปผ้าผืนนั้นฝังไว้ ส่งในแชทแล้ว Messenger จะโชว์รูปผ้าให้ร้านเห็นทันที
   const pageUrl = p => location.origin + location.pathname.replace(/[^/]*$/, '') + (p._stock ? 'p/' + encodeURIComponent(p.id) + '/' : '#p/' + encodeURIComponent(p.id));
   const buyMsg = p => { const n = p.qty > 1 ? current_n : 1; const want = p.qty > 1 ? (n > 1 ? `ขอทั้งชุด ${n} ผืน รวม ${S.price(p.price*n)}` : `ขอ 1 ผืน ราคา ${S.price(p.price)}`) : `ราคา ${S.price(p.price)}`; return `สวัสดีค่ะ สนใจผืนนี้ ยังมีของไหมคะ\nรหัส ${p.id} ${p.name}\n${want}\n${pageUrl(p)}`; };
-  // ลิงก์ m.me พร้อมข้อความ: มือถือเด้งเข้าแอป Messenger / คอมเปิด messenger.com (ข้อความพิมพ์รอไว้ในช่องแชท)
-  // คอมที่ยังไม่เคยล็อกอิน messenger.com จะเจอหน้าล็อกอินครั้งแรก เลยมีลิงก์สำรองเปิดแชทใน facebook.com ให้ด้วย
+  // มือถือ: m.me เด้งเข้าแอป Messenger พร้อมข้อความ
+  // คอม: เปิดแชทใน facebook.com พร้อมข้อความ (ใช้บัญชี Facebook ที่ล็อกอินใน Chrome อยู่แล้ว ไม่ผ่าน messenger.com ที่ต้องล็อกอินซ้ำ)
   const isPhone = () => matchMedia('(pointer:coarse)').matches;
   function buyUrl(p){
+    if (!isPhone() && SHOP.pageId) return `https://www.facebook.com/messages/t/${SHOP.pageId}/?text=${encodeURIComponent(buyMsg(p))}`;
     const m = String(SHOP.messengerUrl || '').match(/m\.me\/([^/?#]+)/) || String(SHOP.facebookUrl || '').match(/facebook\.com\/([^/?#]+)/);
     if (!m) return chat;
     return `https://m.me/${m[1]}?ref=${encodeURIComponent('web_' + p.id)}&text=${encodeURIComponent(buyMsg(p))}`;
