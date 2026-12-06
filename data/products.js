@@ -3,6 +3,7 @@ window.SHOP = {
   "name": "บ้านผ้าไหมชนบท",
   "facebookUrl": "https://www.facebook.com/Banpamaichonabot",
   "messengerUrl": "https://m.me/Banpamaichonabot",
+  "pageId": "105918017571930",
   "tiktokUrl": "https://www.tiktok.com/@home.silk_ch",
   "phone": "",
   "line": "",

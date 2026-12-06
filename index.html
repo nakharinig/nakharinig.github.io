@@ -512,7 +512,7 @@
   if (SHOP.storyImage) $('#storyImg').src = SHOP.storyImage;
 
   // ลิงก์ร้าน
-  const chat = S.chatUrl(SHOP);
+  const chat = (!matchMedia('(pointer:coarse)').matches && SHOP.pageId) ? 'https://www.facebook.com/messages/t/' + SHOP.pageId : S.chatUrl(SHOP);
   document.querySelectorAll('.js-chat').forEach(a => a.href = chat);
   document.querySelectorAll('.js-fb').forEach(a => a.href = SHOP.facebookUrl || chat);
   document.querySelectorAll('.js-tiktok').forEach(a => a.href = SHOP.tiktokUrl || 'https://www.tiktok.com/@home.silk_ch');
@@ -758,7 +758,11 @@
   // ลิงก์รายผืน /p/รหัส/ มีรูปผ้าผืนนั้นฝังไว้ ส่งในแชทแล้ว Messenger จะโชว์รูปผ้าให้ร้านเห็นทันที
   const pageUrl = p => location.origin + location.pathname.replace(/[^/]*$/, '') + (p._stock ? 'p/' + encodeURIComponent(p.id) + '/' : '#p/' + encodeURIComponent(p.id));
   const buyMsg = p => { const n = p.qty > 1 ? current_n : 1; const want = p.qty > 1 ? (n > 1 ? `ขอทั้งชุด ${n} ผืน รวม ${S.price(p.price*n)}` : `ขอ 1 ผืน ราคา ${S.price(p.price)}`) : `ราคา ${S.price(p.price)}`; return `สวัสดีค่ะ สนใจผืนนี้ ยังมีของไหมคะ\nรหัส ${p.id} ${p.name}\n${want}\n${pageUrl(p)}`; };
+  // มือถือ: m.me เด้งเข้าแอป Messenger พร้อมข้อความ
+  // คอมพิวเตอร์: m.me จะพาไป messenger.com ที่ต้องล็อกอินแยก เลยเปิดแชทใน facebook.com แทน (ล็อกอินอยู่แล้ว)
+  const isPhone = () => matchMedia('(pointer:coarse)').matches;
   function buyUrl(p){
+    if (!isPhone() && SHOP.pageId) return 'https://www.facebook.com/messages/t/' + SHOP.pageId;
     const m = String(SHOP.messengerUrl || '').match(/m\.me\/([^/?#]+)/) || String(SHOP.facebookUrl || '').match(/facebook\.com\/([^/?#]+)/);
     if (!m) return chat;
     return `https://m.me/${m[1]}?ref=${encodeURIComponent('web_' + p.id)}&text=${encodeURIComponent(buyMsg(p))}`;
@@ -767,8 +771,8 @@
     const p = current; if (!p) return;
     copy(buyMsg(p));   // สำรองไว้ ถ้าแอปไม่เติมข้อความให้ ลูกค้ากดวางได้เลย
     // มือถือ: เปิดในแท็บเดิม ให้ระบบเด้งเข้าแอป Messenger ตรงๆ
-    if (matchMedia('(pointer:coarse)').matches){ e.preventDefault(); location.href = buyUrl(p); }
-    toast('กำลังเปิด Messenger พร้อมข้อความและลิงก์รูปผ้า ถ้าข้อความไม่ขึ้น กดวางได้เลย');
+    if (isPhone()){ e.preventDefault(); location.href = buyUrl(p); toast('กำลังเปิดแอป Messenger พร้อมข้อความ ถ้าข้อความไม่ขึ้น กดวางได้เลย'); }
+    else toast('คัดลอกข้อความแล้ว กด Ctrl+V ในช่องแชทแล้วกดส่ง รูปผ้าจะขึ้นในแชทเอง');
   });
   $('#dShare').onclick = () => current && copy(pageUrl(current)).then(ok => toast(ok ? 'คัดลอกลิงก์สินค้าแล้ว' : 'คัดลอกไม่สำเร็จ'));
 
